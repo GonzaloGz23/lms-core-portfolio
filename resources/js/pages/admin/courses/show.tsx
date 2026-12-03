@@ -10,11 +10,10 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { formatFullName } from '@/lib/utils';
+import { formatFullName, levelLabel } from '@/lib/utils';
 import { dashboard } from '@/routes/admin';
 import courseRoutes from '@/routes/admin/courses';
 import type { CourseCreator, CourseLevel, CourseModule } from '@/types';
-import { courseLevelLabels } from '@/types';
 
 interface Props {
     course: {
@@ -31,9 +30,10 @@ interface Props {
         creator: CourseCreator;
         modules: CourseModule[];
     };
+    levels: { value: CourseLevel; label: string }[];
 }
 
-export default function Show({ course }: Props) {
+export default function Show({ course, levels }: Props) {
     const creatorName = formatFullName(
         course.creator.profile.first_name,
         course.creator.profile.last_name,
@@ -43,6 +43,7 @@ export default function Show({ course }: Props) {
         <>
             <Head title="Detalle del curso" />
             <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+                {/* Encabezado */}
                 <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
                     <div>
                         <h1 className="text-2xl font-bold tracking-tight">
@@ -50,7 +51,7 @@ export default function Show({ course }: Props) {
                         </h1>
                         <div className="mt-2 flex items-center gap-2">
                             <Badge variant="secondary">
-                                {courseLevelLabels[course.level]}
+                                {levelLabel(levels, course.level)}
                             </Badge>
                             {course.is_published ? (
                                 <Badge>Publicado</Badge>
@@ -84,7 +85,9 @@ export default function Show({ course }: Props) {
                     </div>
                 </div>
                 <Separator className="mb-6" />
+                {/* Página en cascada de cards */}
                 <div className="space-y-6">
+                    {/* Card 1: Información general */}
                     <Card>
                         <CardHeader>
                             <CardTitle>Información General</CardTitle>
@@ -95,7 +98,7 @@ export default function Show({ course }: Props) {
                         <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                             <InfoItem
                                 label="Nivel"
-                                value={courseLevelLabels[course.level]}
+                                value={levelLabel(levels, course.level)}
                             />
                             <InfoItem
                                 label="Duración"
@@ -112,14 +115,25 @@ export default function Show({ course }: Props) {
                             </div>
                         </CardContent>
                     </Card>
+                    {/* card 2: descripción */}
                     <Card>
                         <CardHeader>
                             <CardTitle>Descripción</CardTitle>
                         </CardHeader>
                         <CardContent className="text-sm leading-relaxed text-foreground">
+                            {course.description ?? 'Sin descripción.'}
+                        </CardContent>
+                    </Card>
+                    {/* card 3: programa */}
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Programa</CardTitle>
+                        </CardHeader>
+                        <CardContent className="text-sm leading-relaxed text-foreground">
                             {course.syllabus ?? 'Sin programa definido.'}
                         </CardContent>
                     </Card>
+                    {/* card 4: Módulos */}
                     <Card>
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2">
@@ -170,6 +184,8 @@ export default function Show({ course }: Props) {
     );
 }
 
+/* subcomponentes */
+// item simple de "label + valor" para el grid de info
 function InfoItem({ label, value }: { label: string; value: string }) {
     return (
         <div className="space-y-1">
@@ -179,6 +195,7 @@ function InfoItem({ label, value }: { label: string; value: string }) {
     );
 }
 
+// precio con oferta tachada
 function Price({
     basePrice,
     offerPrice,
@@ -191,10 +208,10 @@ function Price({
             {offerPrice ? (
                 <>
                     <span className="text-sm text-muted-foreground line-through">
-                        ${offerPrice}
+                        ${basePrice}
                     </span>
                     <span className="text-lg font-semibold text-foreground">
-                        ${basePrice}
+                        ${offerPrice}
                     </span>
                 </>
             ) : (
@@ -206,6 +223,7 @@ function Price({
     );
 }
 
+/* ── breadcrumbs, mismo patrón que index.tsx ── */
 Show.layout = {
     breadcrumbs: [
         { title: 'Admin', href: dashboard() },

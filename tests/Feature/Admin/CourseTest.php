@@ -69,7 +69,9 @@ class CourseTest extends TestCase
 
         $this->actingAs($admin)
             ->get(route('admin.courses.index'))
-            ->assertInertia(fn (Assert $page) => $page->component('admin/courses/index'));
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('admin/courses/index')
+                ->has('levels', 3));
     }
 
     // el admin ve todos los cursos
@@ -162,6 +164,24 @@ class CourseTest extends TestCase
         $this->assertDatabaseHas('courses', ['slug' => 'curso-de-laravel-2']);
     }
 
+    // el generador de slugs también mira los cursos borrados lógicamente
+    /* El índice único de la BD cuenta las filas con deleted_at, así que un curso
+    soft-deleted sigue ocupando su slug. El generador debe verlo y usar sufijo. */
+    public function test_slug_generation_considers_soft_deleted_courses()
+    {
+        $admin = User::factory()->admin()->create();
+
+        Course::factory()
+            ->create(['title' => 'Curso de Laravel', 'slug' => 'curso-de-laravel'])
+            ->delete();
+
+        $this->actingAs($admin)
+            ->post(route('admin.courses.store'), $this->validCourseData())
+            ->assertRedirect(route('admin.courses.index'));
+
+        $this->assertDatabaseHas('courses', ['slug' => 'curso-de-laravel-2']);
+    }
+
     // el título es obligatorio
     /* Intenta crear un curso sin título (título vacío). Comprueba que da un error de validación en title y que no se guardó nada en la base de datos. */
     public function test_course_requires_a_title()
@@ -219,6 +239,7 @@ class CourseTest extends TestCase
             ->get(route('admin.courses.show', $course))
             ->assertInertia(fn (Assert $page) => $page
                 ->component('admin/courses/show')
+                ->has('levels', 3)
                 ->where('course.id', $course->id));
     }
 
@@ -382,7 +403,7 @@ class CourseTest extends TestCase
         $teacher = User::factory()->teacher()->create();
         $course  = Course::factory()->of($teacher)->create();
         $module  = Module::factory()->of($course)->create();
-        $lesson  = Lesson::factory()->inModule($module)->create();
+        $lesson  = Lesson::factory()->of($module)->create();
 
         $this->actingAs($teacher)
             ->delete(route('admin.courses.destroy', $course))

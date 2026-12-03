@@ -13,9 +13,6 @@ class LessonFactory extends Factory
 {
     protected $model = Lesson::class;
 
-    /**
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
         return [
@@ -30,7 +27,7 @@ class LessonFactory extends Factory
         ];
     }
 
-    public function inModule(Module $module): static
+    public function of(Module $module): static
     {
         return $this->state(fn () => ['module_id' => $module->id]);
     }

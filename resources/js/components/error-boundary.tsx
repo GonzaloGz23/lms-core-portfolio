@@ -23,10 +23,12 @@ interface State {
 export class ErrorBoundary extends Component<Props, State> {
     state: State = { hasError: false, message: '' };
 
+    // React llama esto cuando un hijo lanza un error en render
     static getDerivedStateFromError(error: Error): State {
         return { hasError: true, message: error.message };
     }
 
+    // Hook de reporte: acá vas a poder conectar un logger (Sentry, etc.)
     componentDidCatch(error: Error, info: ErrorInfo): void {
         console.error('Error capturado por ErrorBoundary:', error, info);
     }

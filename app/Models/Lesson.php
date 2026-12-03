@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\VideoStatus;
 use Database\Factories\LessonFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -9,6 +10,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property VideoStatus|null $video_status
+ * @property Module $module
+ * @property Course $course
+ */
 class Lesson extends Model
 {
     /** @use HasFactory<LessonFactory> */
@@ -23,6 +29,8 @@ class Lesson extends Model
         'video_url',
         'video_duration_sec',
         'external_video_id',
+        'playback_id',
+        'video_status',
         'order',
         'is_free_preview',
     ];
@@ -32,21 +40,23 @@ class Lesson extends Model
         return [
             'video_duration_sec' => 'integer',
             'is_free_preview'    => 'boolean',
+            'video_status'       => VideoStatus::class,
         ];
     }
 
+    // scope
     /**
-     * @param  Builder<Lesson>  $query
-     * @return Builder<Lesson>
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
      */
     public function scopeOrdered(Builder $query): Builder
     {
         return $query->orderBy('order');
     }
 
-    /**
-     * @return BelongsTo<Module, $this>
-     */
+    /** @return BelongsTo<Module, $this> */
     public function module(): BelongsTo
     {
         return $this->belongsTo(Module::class);

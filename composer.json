@@ -12,7 +12,8 @@
     ],
     "license": "proprietary",
     "require": {
-        "php": "^8.4",
+        "php": "^8.5.12",
+        "firebase/php-jwt": "^7.1",
         "inertiajs/inertia-laravel": "^3.0",
         "laravel/chisel": "^0.1.0",
         "laravel/fortify": "^1.37.2",
@@ -49,6 +50,7 @@
             "composer install",
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
             "@php artisan key:generate",
+            "@php -r \"file_exists('database/database.sqlite') || touch('database/database.sqlite');\"",
             "@php artisan migrate --force",
             "npm install",
             "npm run build"
@@ -65,13 +67,15 @@
         ],
         "ci:check": [
             "Composer\\Config::disableProcessTimeout",
+            "@lint:check",
+            "@types:check",
             "npm run lint:check",
             "npm run format:check",
             "npm run types:check",
             "@test"
         ],
         "types:check": [
-            "phpstan analyse"
+            "phpstan analyse --memory-limit=1G"
         ],
         "test": [
             "@php artisan config:clear --ansi",
@@ -109,6 +113,9 @@
         "optimize-autoloader": true,
         "preferred-install": "dist",
         "sort-packages": true,
+        "platform": {
+                "php": "8.5.12"
+            },
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true

@@ -39,5 +39,11 @@ return [
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
         'redirect'      => env('GOOGLE_REDIRECT_URI'),
     ],
-
+    'mux' => [
+        'token_id'            => env('MUX_TOKEN_ID'),
+        'token_secret'        => env('MUX_TOKEN_SECRET'),
+        'signing_key_id'      => env('MUX_SIGNING_KEY_ID'),
+        'signing_key_private' => env('MUX_SIGNING_KEY_PRIVATE'),
+        'webhook_secret'      => env('MUX_WEBHOOK_SECRET'),
+    ],
 ];

@@ -1,3 +1,5 @@
+/* Página de edición de curso. Reutiliza la estructura de create.tsx, pero el useForm se inicializa con los datos del curso y se envía con PUT */
+
 import { Head, Link, useForm } from '@inertiajs/react';
 import { ArrowLeft, Save } from 'lucide-react';
 import type { SubmitEvent } from 'react';
@@ -23,11 +25,13 @@ import { Textarea } from '@/components/ui/textarea';
 import courses from '@/routes/admin/courses';
 import type { CourseLevel } from '@/types';
 
+// tipos de niveles que llegan desde el backend
 interface LevelOption {
     value: string;
     label: string;
 }
 
+// el curso queda tal cual como lo serialicé en COurseController@edit
 interface Course {
     id: number;
     title: string;
@@ -42,11 +46,12 @@ interface Course {
     is_published: boolean;
 }
 
+// props que inyecta Inertia desde el controller
 interface Props {
     course: Course;
     levels: LevelOption[];
 }
-
+// mismo shape que UpdateCourseRequest
 interface FormData {
     title: string;
     slug: string;
@@ -59,7 +64,6 @@ interface FormData {
     extension_price_month: string | number;
     is_published: boolean;
 }
-
 export default function Edit({ course, levels }: Props) {
     const { data, setData, put, processing, errors } = useForm<FormData>({
         title: course.title,
@@ -76,14 +80,17 @@ export default function Edit({ course, levels }: Props) {
 
     const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
+        // PUT a la ruta admin.courses.update. En éxito, el server redirige al índice y el toast aparece solo (useShashToast).
         put(courses.update(course.id).url);
     };
 
     return (
         <>
-            <Head title="Editar curso" />
+            {/* Título de la pestaña del navegador */}
+            <Head title="Crear curso" />
 
             <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+                {/* Encabezado con botón de volver */}
                 <div className="mb-6 flex items-center justify-between">
                     <div>
                         <h1 className="text-2xl font-bold tracking-tight">
@@ -112,6 +119,7 @@ export default function Edit({ course, levels }: Props) {
                         </CardHeader>
 
                         <CardContent className="space-y-6">
+                            {/* TÍTULO */}
                             <div className="space-y-2">
                                 <Label htmlFor="title">
                                     Título{' '}
@@ -135,6 +143,7 @@ export default function Edit({ course, levels }: Props) {
                                 )}
                             </div>
 
+                            {/* SLUG (opcional) */}
                             <div className="space-y-2">
                                 <Label htmlFor="slug">
                                     Slug (URL amigable)
@@ -162,6 +171,7 @@ export default function Edit({ course, levels }: Props) {
                                 )}
                             </div>
 
+                            {/* DESCRIPCIÓN */}
                             <div className="space-y-2">
                                 <Label htmlFor="description">Descripción</Label>
                                 <Textarea
@@ -185,6 +195,7 @@ export default function Edit({ course, levels }: Props) {
                                 )}
                             </div>
 
+                            {/* SYLLABUS */}
                             <div className="space-y-2">
                                 <Label htmlFor="syllabus">
                                     Syllabus / Programa
@@ -208,7 +219,9 @@ export default function Edit({ course, levels }: Props) {
                                 )}
                             </div>
 
+                            {/* GRID DE 2 COLUMNAS */}
                             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                                {/* NIVEL */}
                                 <div className="space-y-2">
                                     <Label htmlFor="level">
                                         Nivel{' '}
@@ -247,6 +260,7 @@ export default function Edit({ course, levels }: Props) {
                                     )}
                                 </div>
 
+                                {/* DURACIÓN */}
                                 <div className="space-y-2">
                                     <Label htmlFor="duration_months">
                                         Duración (meses){' '}
@@ -278,6 +292,7 @@ export default function Edit({ course, levels }: Props) {
                                     )}
                                 </div>
 
+                                {/* PRECIO BASE */}
                                 <div className="space-y-2">
                                     <Label htmlFor="base_price">
                                         Precio base ($){' '}
@@ -309,6 +324,7 @@ export default function Edit({ course, levels }: Props) {
                                     )}
                                 </div>
 
+                                {/* PRECIO OFERTA */}
                                 <div className="space-y-2">
                                     <Label htmlFor="offer_price">
                                         Precio de oferta ($)
@@ -339,6 +355,7 @@ export default function Edit({ course, levels }: Props) {
                                     )}
                                 </div>
 
+                                {/* PRECIO EXTENSIÓN */}
                                 <div className="space-y-2">
                                     <Label htmlFor="extension_price_month">
                                         Precio extensión mensual ($)
@@ -369,6 +386,7 @@ export default function Edit({ course, levels }: Props) {
                                     )}
                                 </div>
 
+                                {/* PUBLICADO */}
                                 <div className="flex items-center space-x-3 pt-6">
                                     <Checkbox
                                         id="is_published"
@@ -395,6 +413,7 @@ export default function Edit({ course, levels }: Props) {
                                 </div>
                             </div>
 
+                            {/* BOTONES */}
                             <div className="flex items-center justify-end gap-4 border-t pt-4">
                                 <Link
                                     href={courses.index()}

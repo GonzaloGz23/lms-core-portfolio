@@ -22,12 +22,12 @@ class RoleMiddleware
             return redirect()->route('login');
         }
 
-        $allowedRoles = array_map(
+        $allowerRoles = array_map(
             fn (string $role) => UserRole::from($role),
             $roles
         );
 
-        if (! in_array($user->role, $allowedRoles, true)) {
+        if (! in_array($user->role, $allowerRoles)) {
             return redirect()->route($user->role->dashboardRoute());
         }
 

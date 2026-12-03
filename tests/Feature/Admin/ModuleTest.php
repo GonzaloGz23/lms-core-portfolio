@@ -151,7 +151,7 @@ class ModuleTest extends TestCase
         $teacher = User::factory()->teacher()->create();
         $course  = Course::factory()->of($teacher)->create();
         $module  = Module::factory()->of($course)->create();
-        $lesson  = Lesson::factory()->inModule($module)->create();
+        $lesson  = Lesson::factory()->of($module)->create();
 
         // el teacher se "loguea" y manda un DELETE a la ruta de borrar el módulo
         $this->actingAs($teacher)

@@ -12,12 +12,10 @@ class UpdateLessonRequest extends FormRequest
         $lesson = $this->route('lesson');
 
         return $lesson instanceof Lesson
-            && $this->user()->can('manageContent', $lesson->module->course);
+            && $this->user()?->can('manageContent', $lesson->module->course) === true;
     }
 
-    /**
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     public function rules(): array
     {
         return [
@@ -30,13 +28,10 @@ class UpdateLessonRequest extends FormRequest
         ];
     }
 
-    /**
-     * @return array<string, string>
-     */
     public function messages(): array
     {
         return [
-            'title.required' => 'El título de la lección es obligatorio.',
+            'title.required' => 'El título de la lección es obligatoria',
         ];
     }
 }

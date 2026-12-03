@@ -102,8 +102,8 @@ class LessonTest extends TestCase
         $course  = Course::factory()->of($teacher)->create();
         $module  = Module::factory()->of($course)->create();
 
-        Lesson::factory()->inModule($module)->create(['order' => 1]);
-        Lesson::factory()->inModule($module)->create(['order' => 2]);
+        Lesson::factory()->of($module)->create(['order' => 1]);
+        Lesson::factory()->of($module)->create(['order' => 2]);
 
         $this->actingAs($teacher)
             ->post(route('admin.modules.lessons.store', $module), $this->validLessonData(['title' => 'Nueva']))
@@ -125,7 +125,7 @@ class LessonTest extends TestCase
         $teacher = User::factory()->teacher()->create();
         $course  = Course::factory()->of($teacher)->create();
         $module  = Module::factory()->of($course)->create();
-        $lesson  = Lesson::factory()->inModule($module)->create(['title' => 'Vieja', 'order' => 1]);
+        $lesson  = Lesson::factory()->of($module)->create(['title' => 'Vieja', 'order' => 1]);
 
         $this->actingAs($teacher)
             ->put(route('admin.lessons.update', $lesson), [
@@ -149,7 +149,7 @@ class LessonTest extends TestCase
         $other  = User::factory()->teacher()->create();
         $course = Course::factory()->of($owner)->create();
         $module = Module::factory()->of($course)->create();
-        $lesson = Lesson::factory()->inModule($module)->create();
+        $lesson = Lesson::factory()->of($module)->create();
 
         $this->actingAs($other)
             ->put(route('admin.lessons.update', $lesson), ['title' => 'Hack'])
@@ -161,7 +161,7 @@ class LessonTest extends TestCase
         $teacher = User::factory()->teacher()->create();
         $course  = Course::factory()->of($teacher)->create();
         $module  = Module::factory()->of($course)->create();
-        $lesson  = Lesson::factory()->inModule($module)->create();
+        $lesson  = Lesson::factory()->of($module)->create();
 
         $this->actingAs($teacher)
             ->put(route('admin.lessons.update', $lesson), ['title' => ''])
@@ -177,7 +177,7 @@ class LessonTest extends TestCase
         $teacher = User::factory()->teacher()->create();
         $course  = Course::factory()->of($teacher)->create();
         $module  = Module::factory()->of($course)->create();
-        $lesson  = Lesson::factory()->inModule($module)->create();
+        $lesson  = Lesson::factory()->of($module)->create();
 
         $this->actingAs($teacher)
             ->delete(route('admin.lessons.destroy', $lesson))
@@ -192,7 +192,7 @@ class LessonTest extends TestCase
         $other  = User::factory()->teacher()->create();
         $course = Course::factory()->of($owner)->create();
         $module = Module::factory()->of($course)->create();
-        $lesson = Lesson::factory()->inModule($module)->create();
+        $lesson = Lesson::factory()->of($module)->create();
 
         $this->actingAs($other)
             ->delete(route('admin.lessons.destroy', $lesson))
@@ -210,8 +210,8 @@ class LessonTest extends TestCase
         $teacher = User::factory()->teacher()->create();
         $course  = Course::factory()->of($teacher)->create();
         $module  = Module::factory()->of($course)->create();
-        $l1      = Lesson::factory()->inModule($module)->create(['order' => 1]);
-        $l2      = Lesson::factory()->inModule($module)->create(['order' => 2]);
+        $l1      = Lesson::factory()->of($module)->create(['order' => 1]);
+        $l2      = Lesson::factory()->of($module)->create(['order' => 2]);
 
         $this->actingAs($teacher)
             ->post(route('admin.lessons.move', $l1), ['direction' => 'down'])
@@ -226,8 +226,8 @@ class LessonTest extends TestCase
         $teacher = User::factory()->teacher()->create();
         $course  = Course::factory()->of($teacher)->create();
         $module  = Module::factory()->of($course)->create();
-        $l1      = Lesson::factory()->inModule($module)->create(['order' => 1]);
-        $l2      = Lesson::factory()->inModule($module)->create(['order' => 2]);
+        $l1      = Lesson::factory()->of($module)->create(['order' => 1]);
+        $l2      = Lesson::factory()->of($module)->create(['order' => 2]);
 
         $this->actingAs($teacher)
             ->post(route('admin.lessons.move', $l2), ['direction' => 'up'])
@@ -242,8 +242,8 @@ class LessonTest extends TestCase
         $teacher = User::factory()->teacher()->create();
         $course  = Course::factory()->of($teacher)->create();
         $module  = Module::factory()->of($course)->create();
-        $l1      = Lesson::factory()->inModule($module)->create(['order' => 1]);
-        $l2      = Lesson::factory()->inModule($module)->create(['order' => 2]);
+        $l1      = Lesson::factory()->of($module)->create(['order' => 1]);
+        $l2      = Lesson::factory()->of($module)->create(['order' => 2]);
 
         $this->actingAs($teacher)
             ->post(route('admin.lessons.move', $l1), ['direction' => 'up'])
@@ -259,9 +259,9 @@ class LessonTest extends TestCase
         $course  = Course::factory()->of($teacher)->create();
         $m1      = Module::factory()->of($course)->create();
         $m2      = Module::factory()->of($course)->create();
-        $l1m1    = Lesson::factory()->inModule($m1)->create(['order' => 1]);
-        $l2m1    = Lesson::factory()->inModule($m1)->create(['order' => 2]);
-        $l1m2    = Lesson::factory()->inModule($m2)->create(['order' => 1]);
+        $l1m1    = Lesson::factory()->of($m1)->create(['order' => 1]);
+        $l2m1    = Lesson::factory()->of($m1)->create(['order' => 2]);
+        $l1m2    = Lesson::factory()->of($m2)->create(['order' => 1]);
 
         $this->actingAs($teacher)
             ->post(route('admin.lessons.move', $l1m1), ['direction' => 'down'])

@@ -20,21 +20,23 @@ import type { NavItem } from '@/types';
 const footerNavItems: NavItem[] = [
     {
         title: 'Repository',
-        href: 'https://github.com/GonzaloGz23/lms-core-portfolio',
+        href: 'https://github.com/laravel/react-starter-kit',
         icon: FolderGit2,
     },
     {
         title: 'Documentation',
-        href: 'https://laravel.com/docs',
+        href: 'https://laravel.com/docs/starter-kits#react',
         icon: BookOpen,
     },
 ];
 
 export function AppSidebar() {
+    // el sidebar lo ven todos los roles autenticados; Cursos solo es de admin/teacher
     const { auth } = usePage().props;
     const canManageCourses =
         auth.user.role === 'admin' || auth.user.role === 'teacher';
 
+    // arreglo principal de navegación, ahora dependiente del rol
     const mainNavItems: NavItem[] = [
         {
             title: 'Dashboard',

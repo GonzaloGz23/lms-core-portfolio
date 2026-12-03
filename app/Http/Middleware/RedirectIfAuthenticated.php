@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -14,11 +15,15 @@ class RedirectIfAuthenticated
         $guards = empty($guards) ? [null] : $guards;
 
         foreach ($guards as $guard) {
-            if (Auth::guard($guard)->check()) {
-                return redirect()->intended('/dashboard');
+            $user = Auth::guard($guard)->user();
+
+            // Cada rol tiene su panel: alumno -> dashboard, admin/profesor -> admin.dashboard.
+            // Si no es nuestro modelo User, dejamos pasar: el guard no nos dice qué panel abrir.
+            if ($user instanceof User) {
+                return redirect()->intended(route($user->dashboardRoute()));
             }
         }
 
-        return $next($request);
+        return $next($request); // si no hay sesión, sigue al formulario
     }
 }

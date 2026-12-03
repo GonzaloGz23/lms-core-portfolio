@@ -1,6 +1,13 @@
+/* página de creación de curso. Formulario completo con validación y errores */
+/* externals */
+// librería Inertia. Provee el título de la pestaña (Head), navegación sin recargar la página (Link) y el estado del formulario (useForm). Es la pieza que conecta react con laravel.
 import { Head, Link, useForm } from '@inertiajs/react';
+// íconos SVG: flecha volver (ArrowLeft), disquete (Save).
 import { ArrowLeft, Save } from 'lucide-react';
-import type { SubmitEvent } from 'react';
+// SOLO el tipo SubmitEvent
+import type { SubmitEvent } from 'react'; // se importa como "type" porque sólo lo voy a usar para el tipado
+/* @/internos */
+// componentes shadcd. En tsconfig.json el alias @/* apunta a ./resouces/js/*.
 import { Button } from '@/components/ui/button';
 import {
     CardContent,
@@ -20,17 +27,22 @@ import {
 } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
+/* generado por Wayfinder */
+// Genera funciones tipadas para cada ruta de Laravel. Trae las rutas index, create, store del CourseController.
 import courses from '@/routes/admin/courses';
 
+// tipo de los niveles que viene del backendo
 interface LevelOption {
     value: string;
     label: string;
 }
 
+// props que inyecta Inertia desde el controller
 interface Props {
     levels: LevelOption[];
 }
 
+// tipo de datos del formulario. Debe coincidir con StoreCourseRequest
 interface FormData {
     title: string;
     slug: string;
@@ -43,10 +55,18 @@ interface FormData {
     extension_price_month: string | number;
     is_published: boolean;
 }
-
 export default function Create({ levels }: Props) {
-    const { data, setData, post, processing, errors, reset } =
+    // useForm de Inertia: maneja el estado, evío, processing y errores automáticamente.
+    const {
+        data, // objeto con los valores actuales de todos los campos. DONDE SE VA A GUARDAR TODO
+        setData, //función para actualizar un campo (setData('campo',valor))
+        post, // función para enviar (submit) el formulario con POST al servidor.
+        processing, // booleano que indica si el envío está en curso (para deshabilitar botones).
+        errors, // objeto con los mensajes de error de validación devueltos por el backend.
+        reset, // función para reiniciar el formulario a sus valores iniciales.
+    } = // se desesctructura los datos traidos del hook useForm <de tipo FormData>
         useForm<FormData>({
+            // objeto con los valores iniciales
             title: '',
             slug: '',
             description: '',
@@ -59,18 +79,24 @@ export default function Create({ levels }: Props) {
             is_published: false,
         });
 
+    // manejador del submit. Inertia envía post a la ruta nombrada.
+    // recibe el evento submit del <form>.
     const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
+        // Inertia hace el background (sin recargar), a la URL de la ruta admin.courses.store generada por wayfinder. Pasa los datos.
         post(courses.store.url(), {
-            onSuccess: () => reset(),
+            // cuando el servidor responde sin errores, limpia el formulario.
+            onSuccess: () => reset(), // limpia el formulario si se creó exitosamente.
         });
     };
 
     return (
         <>
+            {/* Título de la pestaña del navegador */}
             <Head title="Crear curso" />
 
             <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+                {/* Encabezado con botón de volver */}
                 <div className="mb-6 flex items-center justify-between">
                     <div>
                         <h1 className="text-2xl font-bold tracking-tight">
@@ -99,6 +125,7 @@ export default function Create({ levels }: Props) {
                         </CardHeader>
 
                         <CardContent className="space-y-6">
+                            {/* TÍTULO */}
                             <div className="space-y-2">
                                 <Label htmlFor="title">
                                     Título{' '}
@@ -122,6 +149,7 @@ export default function Create({ levels }: Props) {
                                 )}
                             </div>
 
+                            {/* SLUG (opcional) */}
                             <div className="space-y-2">
                                 <Label htmlFor="slug">
                                     Slug (URL amigable)
@@ -149,6 +177,7 @@ export default function Create({ levels }: Props) {
                                 )}
                             </div>
 
+                            {/* DESCRIPCIÓN */}
                             <div className="space-y-2">
                                 <Label htmlFor="description">Descripción</Label>
                                 <Textarea
@@ -172,6 +201,7 @@ export default function Create({ levels }: Props) {
                                 )}
                             </div>
 
+                            {/* SYLLABUS */}
                             <div className="space-y-2">
                                 <Label htmlFor="syllabus">
                                     Syllabus / Programa
@@ -195,7 +225,9 @@ export default function Create({ levels }: Props) {
                                 )}
                             </div>
 
+                            {/* GRID DE 2 COLUMNAS */}
                             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                                {/* NIVEL */}
                                 <div className="space-y-2">
                                     <Label htmlFor="level">
                                         Nivel{' '}
@@ -234,6 +266,7 @@ export default function Create({ levels }: Props) {
                                     )}
                                 </div>
 
+                                {/* DURACIÓN */}
                                 <div className="space-y-2">
                                     <Label htmlFor="duration_months">
                                         Duración (meses){' '}
@@ -265,6 +298,7 @@ export default function Create({ levels }: Props) {
                                     )}
                                 </div>
 
+                                {/* PRECIO BASE */}
                                 <div className="space-y-2">
                                     <Label htmlFor="base_price">
                                         Precio base ($){' '}
@@ -296,6 +330,7 @@ export default function Create({ levels }: Props) {
                                     )}
                                 </div>
 
+                                {/* PRECIO OFERTA */}
                                 <div className="space-y-2">
                                     <Label htmlFor="offer_price">
                                         Precio de oferta ($)
@@ -326,6 +361,7 @@ export default function Create({ levels }: Props) {
                                     )}
                                 </div>
 
+                                {/* PRECIO EXTENSIÓN */}
                                 <div className="space-y-2">
                                     <Label htmlFor="extension_price_month">
                                         Precio extensión mensual ($)
@@ -356,6 +392,7 @@ export default function Create({ levels }: Props) {
                                     )}
                                 </div>
 
+                                {/* PUBLICADO */}
                                 <div className="flex items-center space-x-3 pt-6">
                                     <Checkbox
                                         id="is_published"
@@ -379,6 +416,7 @@ export default function Create({ levels }: Props) {
                                 </div>
                             </div>
 
+                            {/* BOTONES */}
                             <div className="flex items-center justify-end gap-4 border-t pt-4">
                                 <Link
                                     href={courses.index()}
