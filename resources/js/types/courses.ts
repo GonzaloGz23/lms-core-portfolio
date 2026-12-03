@@ -1,11 +1,5 @@
 export type CourseLevel = 'beginner' | 'intermediate' | 'advanced';
-
-export const courseLevelLabels: Record<CourseLevel, string> = {
-    // genérico<tipo de las llaves, tipo de los valores>
-    beginner: 'Principiante',
-    intermediate: 'Intermedio',
-    advanced: 'Avanzado',
-};
+export type VideoStatus = 'processing' | 'ready' | 'failed';
 
 export type CourseCreator = {
     id: number;
@@ -21,8 +15,11 @@ export type CourseLesson = {
     module_id: number;
     title: string;
     content: string | null;
-    // video_url: string | null;
     video_duration_sec: number | null;
+    video_url: string | null;
+    external_video_id: string | null; // ASSET ID DE MUX
+    playback_id: string | null; // PLAYBACK ID DE MUX
+    video_status: VideoStatus | null; // null = sin video
     is_free_preview: boolean;
     order: number;
 };

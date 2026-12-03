@@ -13,9 +13,6 @@ class ProfileFactory extends Factory
 {
     protected $model = Profile::class;
 
-    /**
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
         return [

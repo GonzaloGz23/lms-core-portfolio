@@ -1,7 +1,9 @@
+/* Builder de contenido del curso: módulos y lecciones con modales y orden ↑↓. */
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { ArrowDown, ArrowUp, Layers, Pencil, Plus, Trash2 } from 'lucide-react';
 import type { SubmitEvent } from 'react';
 import { useState } from 'react';
+import LessonVideoSection from '@/components/lesson-video-section';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -28,6 +30,7 @@ interface Props {
     course: CourseContent;
 }
 
+// datos de los formularios (el video se gestiona en LessonVideoSection)
 interface ModuleFormData {
     title: string;
     description: string;
@@ -59,6 +62,13 @@ export default function Content({ course }: Props) {
         null,
     );
     const [deletingLesson, setDeletingLesson] = useState(false);
+
+    /* lección viva: `course` cambia con el sondeo, `editingLesson` es una foto  */
+    const liveLesson = editingLesson
+        ? (course.modules
+              .flatMap((m) => m.lessons)
+              .find((l) => l.id === editingLesson.id) ?? editingLesson)
+        : null;
 
     /* ---------- estado del reordenamiento ↑↓ ---------- */
     // true mientras hay un move en vuelo: bloquea TODAS las flechas
@@ -583,6 +593,13 @@ export default function Content({ course }: Props) {
                                     Vista previa gratuita
                                 </Label>
                             </div>
+
+                            {liveLesson && (
+                                <LessonVideoSection
+                                    lesson={liveLesson}
+                                    courseId={course.id}
+                                />
+                            )}
                         </div>
 
                         <DialogFooter>
@@ -687,6 +704,7 @@ export default function Content({ course }: Props) {
     );
 }
 
+// breadcrumbs (mismo patrón que index.tsx / show.tsx)
 Content.layout = {
     breadcrumbs: [
         { title: 'Admin', href: dashboard() },

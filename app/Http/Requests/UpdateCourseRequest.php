@@ -8,24 +8,22 @@ use Illuminate\Validation\Rule;
 
 class UpdateCourseRequest extends FormRequest
 {
-    /**
-     * Solo el admin o el dueño del curso pueden editarlo.
-     * A diferencia de StoreCourseRequest (cualquier admin/teacher), aquí se comprueba
-     * que el teacher sea el creador del curso.
-     */
+    /* ¿qué puede hacer este request? */
+    // Solo el admin o el dueño del curso pueden editarlo.
+    // A diferencias de StoreCourseRequest (cualquier admin/teacher), acá verificamos que el teacher sea el creador del curso.
     public function authorize(): bool
     {
         return $this->user()->can('update', $this->route('course'));
     }
 
-    /**
-     * @return array<string, mixed>
-     */
+    // ¿qué reglas de validación se aplican a este request?
+    /** @return array<string, mixed> */
     public function rules(): array
     {
         return [
             'title' => ['required', 'string', 'max:255'],
-            // unique con ignore: el slug puede ser el mismo del propio curso, pero no el de otro.
+            // unique con ignore: valida que el slug no lo tenga OTRO curso
+            //  $this->route('course') → el curso que se está editando
             'slug'                  => ['nullable', 'string', 'max:255', Rule::unique('courses', 'slug')->ignore($this->route('course'))],
             'description'           => ['nullable', 'string'],
             'syllabus'              => ['nullable', 'string'],
@@ -38,9 +36,6 @@ class UpdateCourseRequest extends FormRequest
         ];
     }
 
-    /**
-     * @return array<string, string>
-     */
     public function messages(): array
     {
         return [
@@ -53,13 +48,12 @@ class UpdateCourseRequest extends FormRequest
         ];
     }
 
-    /**
-     * Si el slug viene vacío, se deja como null para que el controller lo genere desde el título.
-     */
+    /* Preparar los datos antes de la validación */
+    // si el slug viene vacío, lo dejamos como null para que el controller lo genere desde el título.
     protected function prepareForValidation(): void
     {
-        if ($this->has('slug') && empty($this->slug)) {
-            $this->merge(['slug' => null]);
+        if ($this->has('slug') && empty($this->slug)) { // si el slug existe pero está vacío
+            $this->merge(['slug' => null]); // merge inyecta o reemplaza datos en el request antes de que se ejecute la validación. Es como un setData pero para el request.
         }
     }
 }

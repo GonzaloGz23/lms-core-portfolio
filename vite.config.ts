@@ -33,7 +33,7 @@ export default defineConfig({
         port: 5173,
         strictPort: true,
         hmr: {
-            host: 'lms-core-portfolio.ddev.site',
+            host: 'lms-core.ddev.site',
             protocol: 'wss',
         },
     },

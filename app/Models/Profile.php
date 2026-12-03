@@ -8,6 +8,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property User $user
+ */
 class Profile extends Model
 {
     /** @use HasFactory<ProfileFactory> */
@@ -27,13 +30,13 @@ class Profile extends Model
         'city',
     ];
 
-    /**
-     * @return BelongsTo<User, $this>
-     */
-    public function user(): BelongsTo
+    /** @return BelongsTo<User, $this> */
+    public function user(): BelongsTo // esta modelo pertenece a un User (relación inversa)
     {
         return $this->belongsTo(User::class);
     }
+
+    // Nombre completo del usuario
 
     public function fullName(): string
     {

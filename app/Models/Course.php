@@ -5,12 +5,26 @@ namespace App\Models;
 use App\Enums\CourseLevel;
 use Database\Factories\CourseFactory;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\SoftDeletes; // convierte el borrado en lógico (no borra la fila)
 
+// use Override;
+
+/**
+ * @property CourseLevel $level
+ * @property string $base_price
+ * @property string|null $offer_price
+ * @property string $extension_price_month
+ * @property bool $is_published
+ * @property Collection<int, Module> $modules
+ * @property Collection<int, Lesson> $lessons
+ * @property User $creator
+ */
 class Course extends Model
 {
     /** @use HasFactory<CourseFactory> */
@@ -36,6 +50,7 @@ class Course extends Model
     {
         static::deleting(function (Course $course) {
             if (! $course->isForceDeleting()) {
+                // se carga lo módulos activos
                 foreach ($course->modules as $module) {
                     $module->delete();
                 }
@@ -47,6 +62,7 @@ class Course extends Model
                 $module->restore();
             }
         });
+
     }
 
     protected function casts(): array
@@ -60,34 +76,48 @@ class Course extends Model
         ];
     }
 
-    /**
-     * @return BelongsTo<User, $this>
-     */
+    /** @return BelongsTo<User, $this> */
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
     }
 
-    /**
-     * @return HasMany<Module, $this>
-     */
+    /** @return HasMany<Module, $this> */
     public function modules(): HasMany
     {
         return $this->hasMany(Module::class);
     }
 
     /**
-     * @param  Builder<Course>  $query
-     * @return Builder<Course>
+     * Todas las lecciones del curso, pasando por sus módulos.
+     * La necesita scopeBindings() para resolver {lesson} dentro de {course}.
+     *
+     * @return HasManyThrough<Lesson, Module, $this>
+     */
+    public function lessons(): HasManyThrough
+    {
+        return $this->hasManyThrough(Lesson::class, Module::class);
+    }
+
+    /* Scopes */
+    // solo los cursos publicados
+    /**
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
      */
     public function scopePublished(Builder $query): Builder
     {
         return $query->where('is_published', true);
     }
 
+    // solo cursos creados por un usuario específico
     /**
-     * @param  Builder<Course>  $query
-     * @return Builder<Course>
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
      */
     public function scopeForTeacher(Builder $query, User $user): Builder
     {

@@ -19,6 +19,35 @@ class AuthenticationTest extends TestCase
         $response->assertOk();
     }
 
+    public function test_authenticated_student_is_redirected_away_from_login()
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('login'))
+            ->assertRedirect(route('dashboard', absolute: false));
+    }
+
+    public function test_authenticated_teacher_is_redirected_to_the_admin_panel()
+    {
+        $user = User::factory()->teacher()->create();
+
+        $this->actingAs($user)
+            ->get(route('login'))
+            ->assertRedirect(route('admin.dashboard', absolute: false));
+    }
+
+    public function test_authenticated_user_is_redirected_away_from_register()
+    {
+        $this->skipUnlessFortifyHas(Features::registration());
+
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('register'))
+            ->assertRedirect(route('dashboard', absolute: false));
+    }
+
     public function test_users_can_authenticate_using_the_login_screen()
     {
         $user = User::factory()->create();

@@ -1,3 +1,4 @@
+/* página de listado de cursos. Admin ve todos, teacher solo los que creó. */
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { Eye, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -13,12 +14,12 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
-import { formatFullName } from '@/lib/utils';
+import { formatFullName, levelLabel } from '@/lib/utils';
 import { dashboard } from '@/routes/admin';
 import courseRoutes from '@/routes/admin/courses';
 import type { CourseLevel } from '@/types';
-import { courseLevelLabels } from '@/types';
 
+// un curso tal como lo serializa el controller (Course + creator.profile + modules_count)
 interface CourseItem {
     id: number;
     title: string;
@@ -39,6 +40,7 @@ interface CourseItem {
     } | null;
 }
 
+// la respuesta pageada de LengthAwarePaginator serializada por Inertia
 interface PaginatedCourses {
     data: CourseItem[];
     current_page: number;
@@ -49,24 +51,30 @@ interface PaginatedCourses {
 
 interface Props {
     courses: PaginatedCourses;
+    levels: { value: CourseLevel; label: string }[];
 }
 
-export default function Index({ courses }: Props) {
+export default function Index({ courses, levels }: Props) {
+    // usuario autenticado + rol (Inertia lo comparte en todas las páginas)
     const auth = usePage().props.auth;
     const isAdmin = auth.user.role === 'admin';
     const currentUserId = auth.user.id;
 
+    // curso seleccionado para confirmar la eliminación (null = dialog cerrado)
     const [courseToDelete, setCourseToDelete] = useState<CourseItem | null>(
         null,
     );
     const [deletingCourse, setDeletingCourse] = useState(false);
 
+    // ¿este curso le muestra acciones al usuario actual?
     const canManageCourse = (course: CourseItem): boolean =>
         isAdmin || course.created_by === currentUserId;
 
+    // si ningún curso tiene acciones, la columna no se renderiza
     const hasActions = courses.data.some(canManageCourse);
 
     const confirmDelete = () => {
+        // si no hay cursos seleccionados, no hacemos nada
         if (!courseToDelete) {
             return;
         }
@@ -86,6 +94,7 @@ export default function Index({ courses }: Props) {
             <Head title="Cursos" />
 
             <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+                {/* Encabezado */}
                 <div className="mb-6 flex items-center justify-between">
                     <div>
                         <h1 className="text-2xl font-bold tracking-tight">
@@ -157,11 +166,10 @@ export default function Index({ courses }: Props) {
                                                 </td>
                                                 <td className="px-4 py-3">
                                                     <Badge variant="secondary">
-                                                        {
-                                                            courseLevelLabels[
-                                                                course.level
-                                                            ]
-                                                        }
+                                                        {levelLabel(
+                                                            levels,
+                                                            course.level,
+                                                        )}
                                                     </Badge>
                                                 </td>
                                                 <td className="px-4 py-3">
@@ -250,6 +258,7 @@ export default function Index({ courses }: Props) {
                     </CardContent>
                 </Card>
 
+                {/* Paginación */}
                 {courses.last_page > 1 && (
                     <div className="mt-4 flex items-center justify-between text-sm text-muted-foreground">
                         <span>

@@ -13,13 +13,10 @@ class ModuleFactory extends Factory
 {
     protected $model = Module::class;
 
-    /**
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
         return [
-            'course_id'   => Course::factory(),
+            'course_id'   => Course::factory(), // crea un curso solo si no viene uno
             'title'       => fake()->unique()->sentence(2),
             'description' => fake()->paragraph(),
             'order'       => 1,

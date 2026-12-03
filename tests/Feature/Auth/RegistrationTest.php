@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Actions\Fortify\CreateNewUser;
+use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Fortify\Features;
@@ -98,6 +100,17 @@ class RegistrationTest extends TestCase
             'email' => 'test@example.com',
             'role'  => 'student',
         ]);
+    }
+
+    public function test_new_users_have_the_role_in_memory_before_the_login_event()
+    {
+        // Se invoca la acción directamente porque es la instancia que recibe el evento Login.
+        $user = app(CreateNewUser::class)->create($this->validRegistrationData());
+
+        // Sin fresh(): se lee el modelo devuelto, no la fila de la BD.
+        // La columna tiene default('student'), así que assertDatabaseHas pasaría igual
+        // aunque $fillable descartara el rol: solo el valor en memoria delata el bug.
+        $this->assertSame(UserRole::Student, $user->role);
     }
 
     private function validRegistrationData(array $overrides = []): array

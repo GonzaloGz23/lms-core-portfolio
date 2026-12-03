@@ -6,39 +6,40 @@ use App\Models\Course;
 use App\Models\User;
 
 /**
- * Centraliza la autorización de cursos y de su contenido.
- * Laravel resuelve la policy por convención: App\Models\Course → App\Policies\CoursePolicy.
+ * Todas las autorizaciones de cursos (y de su contenido, luego) viven acá.
+ * Laravel descubre la policy automáticamente por convención de nombres:
+ * modelo App\Models\Course  ->  policy App\Policies\CoursePolicy
  */
 class CoursePolicy
 {
     /**
-     * Se ejecuta antes que cualquier ability y corta la evaluación.
-     * Devuelve true  → el usuario siempre pasa (admin).
-     * Devuelve false → el usuario siempre falla.
-     * Devuelve null  → se continúa evaluando la ability específica.
+     * `before` se ejecuta ANTES que cualquier método y corta la evaluación.
+     * Regresa true  -> el usuario pasa siempre (admin).
+     * Regresa false -> el usuario falla siempre.
+     * Regresa null  -> se sigue con el método específico.
      */
     public function before(User $user): ?bool
     {
-        // null (y no false) para no denegar al dueño cuando no es admin.
+        // null en vez de false para que diga "sigo con el resto de las abilities". Si fuera false, denegarías hasta al dueño
         return $user->isAdmin() ? true : null;
     }
 
-    public function viewAny(User $user): bool
+    public function viewAny(User $user): bool // index
     {
         return $user->isTeacher();
     }
 
-    public function create(User $user): bool
+    public function create(User $user): bool // create/store
     {
         return $user->isTeacher();
     }
 
-    public function view(User $user, Course $course): bool
+    public function view(User $user, Course $course): bool // show
     {
         return $user->id === $course->created_by;
     }
 
-    public function update(User $user, Course $course): bool
+    public function update(User $user, Course $course): bool // edit/update
     {
         return $user->id === $course->created_by;
     }

@@ -2,18 +2,20 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Course;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreModuleRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()->can('manageContent', $this->route('course'));
+        $course = $this->route('course');
+
+        return $course instanceof Course
+            && $this->user()?->can('manageContent', $course) === true;
     }
 
-    /**
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     public function rules(): array
     {
         return [
@@ -22,9 +24,6 @@ class StoreModuleRequest extends FormRequest
         ];
     }
 
-    /**
-     * @return array<string, string>
-     */
     public function messages(): array
     {
         return [

@@ -13,14 +13,17 @@ use Illuminate\Support\Str;
  */
 class CourseFactory extends Factory
 {
-    protected $model = Course::class;
-
     /**
+     * Define the model's default state.
+     *
      * @return array<string, mixed>
      */
+    protected $model = Course::class;
+
     public function definition(): array
     {
-        $title = fake()->unique()->sentence(3);
+
+        $title = fake()->unique()->sentence(3); // título único de tres palabras
 
         return [
             'title'                 => $title,

@@ -11,6 +11,7 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
+        // 1. crear un admin
         $admin = User::factory()->create([
             'email' => 'admin@example.com',
             'role'  => UserRole::Admin->value,
@@ -23,6 +24,7 @@ class UserSeeder extends Seeder
             ])->toArray()
         );
 
+        // 2. crear un teacher
         $teacher = User::factory()->create([
             'email' => 'teacher@example.com',
             'role'  => UserRole::Teacher->value,
@@ -35,6 +37,7 @@ class UserSeeder extends Seeder
             ])->toArray()
         );
 
+        // 3. crear 10 estudiantes con profile
         User::factory()
             ->count(10)
             ->create()

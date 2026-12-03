@@ -16,11 +16,18 @@ class LessonController extends Controller
     public function store(StoreLessonRequest $request, Module $module): RedirectResponse
     {
         $validated = $request->validated();
-        $lastOrder = $module->lessons()->max('order') ?? 0;
-        $lesson    = $module->lessons()->create([
-            ...$validated,
-            'order' => $lastOrder + 1,
-        ]);
+
+        // Mismo criterio que ModuleController::store: transacción + lock sobre el padre.
+        $lesson = DB::transaction(function () use ($module, $validated) {
+            Module::whereKey($module->id)->lockForUpdate()->first();
+
+            $order = ($module->lessons()->max('order') ?? 0) + 1;
+
+            return $module->lessons()->create([
+                ...$validated,
+                'order' => $order,
+            ]);
+        });
 
         return back()->with('toast', [
             'type'    => 'success',
@@ -56,28 +63,40 @@ class LessonController extends Controller
 
         $direction = $request->input('direction');
 
-        $neighbor = $direction === 'up'
-            ? Lesson::where('module_id', $lesson->module_id)
-                ->where('order', '<', $lesson->order)
-                ->orderByDesc('order')
-                ->first()
-            : Lesson::where('module_id', $lesson->module_id)
-                ->where('order', '>', $lesson->order)
-                ->orderBy('order')
-                ->first();
+        $moved = DB::transaction(function () use ($lesson, $direction): bool {
+            // Serializa movimientos y altas del mismo módulo.
+            Module::whereKey($lesson->module_id)->lockForUpdate()->first();
 
-        if (! $neighbor) {
+            // La lección pudo cambiar de order mientras esperábamos el lock.
+            $lesson->refresh();
+
+            $neighbor = $direction === 'up'
+                ? Lesson::where('module_id', $lesson->module_id)
+                    ->where('order', '<', $lesson->order)
+                    ->orderByDesc('order')
+                    ->first()
+                : Lesson::where('module_id', $lesson->module_id)
+                    ->where('order', '>', $lesson->order)
+                    ->orderBy('order')
+                    ->first();
+
+            if (! $neighbor) {
+                return false;
+            }
+
+            [$lesson->order, $neighbor->order] = [$neighbor->order, $lesson->order];
+            $lesson->save();
+            $neighbor->save();
+
+            return true;
+        });
+
+        if (! $moved) {
             return back()->with('toast', [
                 'type'    => 'info',
                 'message' => 'No hay lección para mover en esa dirección.',
             ]);
         }
-
-        DB::transaction(function () use ($lesson, $neighbor) {
-            [$lesson->order, $neighbor->order] = [$neighbor->order, $lesson->order];
-            $lesson->save();
-            $neighbor->save();
-        });
 
         return back()->with('toast', [
             'type'    => 'success',
